@@ -5,7 +5,7 @@
 # This script:
 #   1. Checks version consistency across 3 files:
 #      - CloudronManifest.json
-#      - app/version.txt
+#      - version.txt
 #      - Dockerfile
 #   2. Reports any version mismatches (version.txt is authoritative)
 #   3. Prompts for new version (with auto-increment suggestion if format is N.N.N)
@@ -65,7 +65,7 @@ get_manifest_version() {
     jq -r '.version' "${MANIFEST_FILE}" 2>/dev/null || echo "ERROR"
 }
 
-# Extract version from app/version.txt
+# Extract version from version.txt
 get_version_txt() {
     if [ -f "${VERSION_FILE}" ]; then
         tr -d '\n' < "${VERSION_FILE}"
@@ -76,7 +76,10 @@ get_version_txt() {
 
 # Extract version from Dockerfile LABEL
 get_dockerfile_version() {
-    grep -oP 'org\.opencontainers\.image\.version="\K[^"]+' "${DOCKERFILE}" 2>/dev/null || echo "ERROR"
+    # Portable (GNU and BSD/macOS): no grep -P
+    local v
+    v=$(sed -n -E 's/.*org\.opencontainers\.image\.version="([^"]+)".*/\1/p' "${DOCKERFILE}" 2>/dev/null | head -n 1)
+    echo "${v:-ERROR}"
 }
 
 # Increment version. Supports Cloudron-compatible package formats:
@@ -293,7 +296,7 @@ DOCKERFILE_VER=$(get_dockerfile_version)
 
 # Display current versions
 echo "  CloudronManifest.json     : ${MANIFEST_VER}"
-echo "  app/version.txt           : ${VERSION_TXT} (authoritative)"
+echo "  version.txt           : ${VERSION_TXT} (authoritative)"
 echo "  Dockerfile                : ${DOCKERFILE_VER}"
 echo
 
@@ -307,7 +310,7 @@ if [ "${MANIFEST_VER}" = "ERROR" ] || [ "${VERSION_TXT}" = "ERROR" ] || \
 elif [ "${MANIFEST_VER}" != "${VERSION_TXT}" ] || \
      [ "${DOCKERFILE_VER}" != "${VERSION_TXT}" ]; then
     echo -e "${YELLOW}⚠ Warning: Version mismatch detected!${NC}"
-    echo -e "${YELLOW}  app/version.txt is considered authoritative: ${VERSION_TXT}${NC}"
+    echo -e "${YELLOW}  version.txt is considered authoritative: ${VERSION_TXT}${NC}"
     echo
     VERSIONS_MATCH=false
     
@@ -373,7 +376,7 @@ else
     exit 1
 fi
 
-# 4b. Update app/version.txt
+# 4b. Update version.txt
 if echo "${NEW_VERSION}" > "${VERSION_FILE}"; then
     echo "  ✓ Updated ${VERSION_FILE}"
 else
@@ -382,7 +385,9 @@ else
 fi
 
 # 4c. Update Dockerfile
-if sed -i "s/org\.opencontainers\.image\.version=\"[^\"]*\"/org.opencontainers.image.version=\"${NEW_VERSION}\"/" "${DOCKERFILE}"; then
+# -i.bak works on both GNU and BSD/macOS sed; the backup is removed below
+if sed -i.bak "s/org\.opencontainers\.image\.version=\"[^\"]*\"/org.opencontainers.image.version=\"${NEW_VERSION}\"/" "${DOCKERFILE}"; then
+    rm -f -- "${DOCKERFILE}.bak"
     echo "  ✓ Updated ${DOCKERFILE}"
 else
     echo -e "${RED}  ✗ Failed to update ${DOCKERFILE}${NC}"
