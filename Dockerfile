@@ -19,7 +19,7 @@ FROM ghcr.io/bookorbit/bookorbit:${BOOKORBIT_VERSION}@sha256:c0f918854cfe3c19f2e
 LABEL org.opencontainers.image.title="BookOrbit" \
       org.opencontainers.image.description="Self-hosted library for ebooks, PDFs, audiobooks and comics, packaged for Cloudron." \
       org.opencontainers.image.authors="Shaun Sundquist <support@bluepants.dev>" \
-      org.opencontainers.image.version="3.12.0-1"
+      org.opencontainers.image.version="3.12.0-4"
 
 USER root
 
