@@ -24,9 +24,12 @@
     "audiobooks",
     "media"
   ],
-  "mediaLinks": [],
+  "mediaLinks": [
+    "https://raw.githubusercontent.com/bookorbit/bookorbit/f95bf6e48d0f493e324236049331e730359c9b87/docs/images/dashboard-overview.png"
+  ],
   "minBoxVersion": "9.1.0",
   "packagerName": "BluePants.dev",
   "packagerUrl": "https://bluepants.dev",
-  "postInstallMessage": "file://POSTINSTALL.md"
+  "postInstallMessage": "file://POSTINSTALL.md",
+  "iconUrl": "https://raw.githubusercontent.com/bluepantsdev/cloudron-bookorbit/fd7c63a2143154ce8e68813775f07eff373a0152/logo.png"
 }
