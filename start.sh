@@ -1,0 +1,63 @@
+#!/bin/sh
+# BookOrbit start script for Cloudron.
+# Maps Cloudron addon variables onto BookOrbit's settings, keeps generated
+# secrets in /app/data, then hands over to upstream's entrypoint, which runs
+# database migrations and starts the server as the node user (UID 1000).
+
+set -eu
+
+log() { echo "==> BookOrbit (Cloudron): $*"; }
+
+DATA=/app/data
+SECRETS="$DATA/secrets.env"
+
+mkdir -p "$DATA/app" "$DATA/books"
+
+# ── Secrets: generated once on first start, kept across updates and restores ──
+gen() { head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n'; }
+
+if [ ! -f "$SECRETS" ]; then
+  log "first start: generating secrets in $SECRETS"
+  umask 077
+  {
+    echo "JWT_SECRET=$(gen)"
+    echo "SETUP_BOOTSTRAP_TOKEN=$(gen | cut -c1-32)"
+    echo "EMAIL_ENCRYPTION_KEY=$(gen)"
+    echo "MIGRATION_ENCRYPTION_KEY=$(gen)"
+    echo "BOOK_REQUEST_ENCRYPTION_KEY=$(gen)"
+    echo "AI_ENCRYPTION_KEY=$(gen)"
+  } > "$SECRETS"
+  umask 022
+fi
+set -a
+. "$SECRETS"
+set +a
+
+# ── Cloudron addons ───────────────────────────────────────────────────────────
+export DATABASE_URL="$CLOUDRON_POSTGRESQL_URL"
+export APP_URL="$CLOUDRON_APP_ORIGIN"
+export CLIENT_URL="$CLOUDRON_APP_ORIGIN"
+
+# ── Paths: everything writable under /app/data ────────────────────────────────
+export APP_DATA_PATH="$DATA/app"
+export LIBRARY_BROWSE_ROOT="$DATA/books"
+export HOME=/tmp
+export PUID=1000 PGID=1000
+export NODE_ENV=production PORT=3000
+
+# Upstream only fixes ownership under /data, so do it here for /app/data.
+chown -R 1000:1000 "$DATA/app" "$DATA/books"
+chown 1000:1000 "$DATA"
+
+# ── Optional overrides: put extra BookOrbit settings in /app/data/env.sh ──────
+if [ -f "$DATA/env.sh" ]; then
+  log "loading overrides from $DATA/env.sh"
+  set -a
+  . "$DATA/env.sh"
+  set +a
+fi
+
+log "setup token for the first-run owner account is in $SECRETS (only usable until an owner exists)"
+
+cd /app
+exec sh /app/entrypoint.sh

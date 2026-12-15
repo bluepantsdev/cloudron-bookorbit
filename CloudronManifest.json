@@ -1,0 +1,32 @@
+{
+  "manifestVersion": 2,
+  "id": "dev.bluepants.bookorbit",
+  "title": "BookOrbit",
+  "author": "Shaun Sundquist <support@bluepants.dev>",
+  "description": "file://DESCRIPTION.md",
+  "tagline": "Self-hosted library for ebooks, PDFs, audiobooks and comics",
+  "changelog": "file://VersionHistory.md",
+  "version": "3.12.0-1",
+  "upstreamVersion": "3.12.0",
+  "healthCheckPath": "/api/v1/health",
+  "httpPort": 3000,
+  "memoryLimit": 1073741824,
+  "addons": {
+    "localstorage": {},
+    "postgresql": {}
+  },
+  "website": "https://bluepants.dev",
+  "contactEmail": "support@bluepants.dev",
+  "icon": "logo.png",
+  "tags": [
+    "books",
+    "ebooks",
+    "audiobooks",
+    "media"
+  ],
+  "mediaLinks": [],
+  "minBoxVersion": "9.1.0",
+  "packagerName": "BluePants.dev",
+  "packagerUrl": "https://bluepants.dev",
+  "postInstallMessage": "file://POSTINSTALL.md"
+}
