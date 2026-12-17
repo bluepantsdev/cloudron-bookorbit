@@ -85,7 +85,7 @@ echo
 
 # Check if version already exists in CloudronVersions.json
 if [ -f "${VERSIONS_FILE}" ]; then
-    EXISTING_VERSION=$(jq ".[] | select(.version == \"${CURRENT_VERSION}\") | .version" "${VERSIONS_FILE}" 2>/dev/null || echo "")
+    EXISTING_VERSION=$(jq -r --arg v "${CURRENT_VERSION}" 'if (.versions | type == "object" and has($v)) then $v else empty end' "${VERSIONS_FILE}" 2>/dev/null || echo "")
     
     if [ -n "${EXISTING_VERSION}" ]; then
         echo -e "${YELLOW}⚠ Version ${CURRENT_VERSION} already exists in ${VERSIONS_FILE}${NC}"

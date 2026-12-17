@@ -46,8 +46,12 @@ export PUID=1000 PGID=1000
 export NODE_ENV=production PORT=3000
 
 # Upstream only fixes ownership under /data, so do it here for /app/data.
-chown -R 1000:1000 "$DATA/app" "$DATA/books"
 chown 1000:1000 "$DATA"
+for _dir in "$DATA/app" "$DATA/books"; do
+  if [ -d "$_dir" ]; then
+    find "$_dir" \( ! -user 1000 -o ! -group 1000 \) -exec chown 1000:1000 {} +
+  fi
+done
 
 # ── Optional overrides: put extra BookOrbit settings in /app/data/env.sh ──────
 if [ -f "$DATA/env.sh" ]; then
