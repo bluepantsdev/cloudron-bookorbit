@@ -17,6 +17,8 @@ A Cloudron package for [BookOrbit](https://github.com/bookorbit/bookorbit): a se
 | `/app/data/secrets.env` | Secrets generated on first start (JWT, setup token, encryption keys) |
 | `/app/data/env.sh` | Optional: your own extra BookOrbit settings |
 
+- **Volumes:** Cloudron volumes mounted into the app appear under `/media/<volume name>` and can be used as library folders. They are not part of the app backup, and the start script does not change their ownership (BookOrbit runs as UID 1000). To limit the folder picker to the app's own books, set `LIBRARY_BROWSE_ROOT=/app/data/books` in `env.sh`.
+
 - **First run:** the setup token is in `/app/data/secrets.env` (Web Terminal or File Manager).
 
 ---

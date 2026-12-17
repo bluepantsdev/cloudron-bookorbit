@@ -40,7 +40,10 @@ export CLIENT_URL="$CLOUDRON_APP_ORIGIN"
 
 # ── Paths: everything writable under /app/data ────────────────────────────────
 export APP_DATA_PATH="$DATA/app"
-export LIBRARY_BROWSE_ROOT="$DATA/books"
+# One folder only, so use / to reach both /app/data/books and Cloudron volumes
+# under /media. BookOrbit itself still refuses /etc, /proc, /sys, /dev, /run and
+# /root. Set LIBRARY_BROWSE_ROOT=/app/data/books in env.sh to narrow it again.
+export LIBRARY_BROWSE_ROOT=/
 export HOME=/tmp
 export PUID=1000 PGID=1000
 export NODE_ENV=production PORT=3000
