@@ -11,7 +11,9 @@ log() { echo "==> BookOrbit (Cloudron): $*"; }
 DATA=/app/data
 SECRETS="$DATA/secrets.env"
 
-mkdir -p "$DATA/app" "$DATA/books"
+# Create upstream's data folders here too: its entrypoint would otherwise make
+# them as root after the chown below, and the first start would fail.
+mkdir -p "$DATA/app/covers" "$DATA/app/book-bucket" "$DATA/books"
 
 # ── Secrets: generated once on first start, kept across updates and restores ──
 gen() { head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n'; }
